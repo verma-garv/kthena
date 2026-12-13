@@ -127,6 +127,7 @@ func TestLoadTemplateValuesNamespace(t *testing.T) {
 		namespace    string
 		namespaceSet bool
 		want         string
+		wantErr      string
 	}{
 		{name: "flag default", namespace: "default", want: "default"},
 		{name: "explicit flag", namespace: "prod", namespaceSet: true, want: "prod"},
@@ -134,6 +135,10 @@ func TestLoadTemplateValuesNamespace(t *testing.T) {
 		{name: "explicit flag overrides values file", valuesFile: "namespace: from-file\n", namespace: "prod", namespaceSet: true, want: "prod"},
 		{name: "--set without flag", set: map[string]string{"namespace": "from-set"}, namespace: "default", want: "from-set"},
 		{name: "explicit flag overrides --set", set: map[string]string{"namespace": "from-set"}, namespace: "prod", namespaceSet: true, want: "prod"},
+		{name: "empty explicit flag", namespaceSet: true, valuesFile: "namespace: from-file\n", wantErr: "namespace must not be empty"},
+		{name: "empty value from --set", namespace: "default", set: map[string]string{"namespace": ""}, wantErr: "namespace must not be empty"},
+		{name: "blank values file namespace", namespace: "default", valuesFile: "namespace: '  '\n", wantErr: "namespace must not be empty"},
+		{name: "explicit flag overrides empty --set", namespace: "prod", namespaceSet: true, set: map[string]string{"namespace": ""}, want: "prod"},
 	}
 
 	for _, tt := range tests {
@@ -152,6 +157,12 @@ func TestLoadTemplateValuesNamespace(t *testing.T) {
 			}
 
 			values, err := loadTemplateValues(tt.namespaceSet)
+			if tt.wantErr != "" {
+				if err == nil || err.Error() != tt.wantErr {
+					t.Fatalf("loadTemplateValues() error = %v, want %q", err, tt.wantErr)
+				}
+				return
+			}
 			if err != nil {
 				t.Fatalf("loadTemplateValues() error = %v", err)
 			}
