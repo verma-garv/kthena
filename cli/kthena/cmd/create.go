@@ -169,6 +169,9 @@ func loadTemplateValues(namespaceSet bool) (map[string]interface{}, error) {
 	if namespaceSet || values["namespace"] == nil {
 		values["namespace"] = namespace
 	}
+	if resolvedNamespace, ok := values["namespace"].(string); ok && strings.TrimSpace(resolvedNamespace) == "" {
+		return nil, errors.New("namespace must not be empty")
+	}
 
 	return values, nil
 }
