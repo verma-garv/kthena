@@ -79,14 +79,14 @@ The scheduler at Stage 5 is the heart of Kthena's intelligent routing. It mirror
 
 | Plugin | Logic |
 |---|---|
-| **Least Requests** | Drops pods that exceed a configurable active-request threshold. |
+| **Least Requests** | Drops pods whose engine-reported waiting queue is at or above the configured threshold. |
 | **LoRA Affinity** | Excludes pods that don't have the required LoRA adapter loaded. |
 
 **Score Plugins** (rank remaining pods, weighted):
 
 | Plugin | Optimizes For |
 |---|---|
-| **Least Requests** | Prefers pods with the fewest active in-flight requests to minimize queuing delay. |
+| **Least Requests** | Prefers pods with lower estimated load based on router-tracked in-flight requests and the engine-reported running count. |
 | **Least Latency** | Minimizes TTFT (Time-to-First-Token) and TPOT (Time-Per-Output-Token) based on recent observations. |
 | **KV Cache Aware** | Favors pods with most available KV-cache hit to maximize cache utilization and reduce recomputation overhead. |
 | **Prefix Cache** | Matches the request's prompt prefix against cached prefixes across pods to maximize cache hits. |
